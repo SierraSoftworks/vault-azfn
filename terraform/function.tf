@@ -58,6 +58,11 @@ resource "azurerm_function_app_flex_consumption" "server" {
     # With SystemAssignedIdentity storage auth, azurerm sets AzureWebJobsStorage to a connection
     # string with an empty AccountKey, which stops the Functions host from starting. Blank it and
     # point the host at its storage account by identity instead.
+    #
+    # Expect `+ AzureWebJobsStorage = ""` in every plan: azurerm drops this key from app_settings
+    # when it reads the app, so state never holds it (hashicorp/terraform-provider-azurerm#33211).
+    # Don't silence it with `ignore_changes`: that removes the key from the planned settings, and
+    # the next update to the app would then write the broken connection string again.
     "AzureWebJobsStorage" : "",
     "AzureWebJobsStorage__accountName" : azurerm_storage_account.server.name,
     "AzureWebJobsStorage__credential" : "managedidentity",
